@@ -1,0 +1,6 @@
+export enum DeliveryStatus {
+  PENDING = 'PENDING',
+  DELIVERING = 'DELIVERING',
+  DELIVERED = 'DELIVERED',
+  FAILED = 'FAILED',
+}

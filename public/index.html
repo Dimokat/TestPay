@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TestPay | Next-Gen Banking</title>
+    <meta
+      name="description"
+      content="A secure interface for the TestPay billing ecosystem."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <div id="toast-container"></div>
+
+    <div class="container" id="app-container">
+      <!-- Auth View -->
+      <div id="auth-view" class="glass-panel">
+        <h2
+          class="text-gradient"
+          style="text-align: center; margin-bottom: 2rem"
+        >
+          TestPay Login
+        </h2>
+
+        <div class="tabs">
+          <div
+            class="tab active"
+            onclick="switchAuthTab('login')"
+            id="auth-tab-login"
+          >
+            Login
+          </div>
+          <div
+            class="tab"
+            onclick="switchAuthTab('register')"
+            id="auth-tab-register"
+          >
+            Register
+          </div>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuth(event)">
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              required
+              placeholder="name@example.com"
+            />
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              required
+              placeholder="••••••••"
+            />
+          </div>
+          <button type="submit" id="auth-submit-btn">Sign In</button>
+        </form>
+      </div>
+
+      <!-- Dashboard View -->
+      <div id="dashboard-view" class="hidden">
+        <nav class="navbar">
+          <h1 class="text-gradient">TestPay</h1>
+          <div style="display: flex; gap: 1rem; align-items: center">
+            <span id="nav-user-email" style="font-weight: 500"></span>
+            <button class="btn-sm" onclick="handleLogout()" style="width: auto">
+              Logout
+            </button>
+          </div>
+        </nav>
+
+        <!-- Left Column: Profile & Actions -->
+        <div style="display: flex; flex-direction: column; gap: 2rem">
+          <div class="glass-panel profile-card">
+            <p>Current Balance</p>
+            <div class="balance-display" id="user-balance">$0.00</div>
+            <p id="user-currency">USD</p>
+            <hr
+              style="
+                border: none;
+                border-top: 1px solid var(--glass-border);
+                margin: 1rem 0;
+              "
+            />
+            <p
+              style="
+                font-size: 0.8rem;
+                word-break: break-all;
+                color: var(--text-muted);
+              "
+            >
+              Account ID:
+              <span
+                id="user-id"
+                style="color: white; font-family: monospace"
+              ></span>
+            </p>
+          </div>
+
+          <div class="glass-panel">
+            <h2>Perform Transaction</h2>
+            <div class="tabs">
+              <div
+                class="tab active"
+                onclick="switchTxTab('deposit')"
+                id="tx-tab-deposit"
+              >
+                Deposit
+              </div>
+              <div
+                class="tab"
+                onclick="switchTxTab('transfer')"
+                id="tx-tab-transfer"
+              >
+                Transfer
+              </div>
+            </div>
+
+            <!-- Deposit Form -->
+            <form id="deposit-form" onsubmit="handleDeposit(event)">
+              <div class="form-group">
+                <label for="deposit-amount">Amount</label>
+                <input
+                  type="number"
+                  id="deposit-amount"
+                  step="0.01"
+                  min="0.01"
+                  required
+                  placeholder="0.00"
+                />
+              </div>
+              <button type="submit">Complete Deposit</button>
+            </form>
+
+            <!-- Transfer Form -->
+            <form
+              id="transfer-form"
+              class="hidden"
+              onsubmit="handleTransfer(event)"
+            >
+              <div class="form-group">
+                <label for="transfer-to">Destination User Email</label>
+                <input
+                  type="email"
+                  id="transfer-to"
+                  required
+                  placeholder="user@example.com"
+                />
+              </div>
+              <div class="form-group">
+                <label for="transfer-amount">Amount</label>
+                <input
+                  type="number"
+                  id="transfer-amount"
+                  step="0.01"
+                  min="0.01"
+                  required
+                  placeholder="0.00"
+                />
+              </div>
+              <button type="submit">Send Funds</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right Column: Transactions -->
+        <div class="glass-panel" style="display: flex; flex-direction: column">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <h2>Transaction History</h2>
+            <button
+              class="btn-sm"
+              onclick="loadTransactions(1)"
+              style="width: auto; background: rgba(255, 255, 255, 0.1)"
+            >
+              Refresh
+            </button>
+          </div>
+
+          <div class="transactions-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-body">
+                <tr>
+                  <td
+                    colspan="5"
+                    style="text-align: center; color: var(--text-muted)"
+                  >
+                    Loading...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div
+            id="tx-pagination"
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-top: 1rem;
+              align-items: center;
+            "
+          >
+            <button
+              class="btn-sm"
+              onclick="changeTxPage(-1)"
+              id="btn-prev-page"
+              style="width: 80px"
+              disabled
+            >
+              Previous
+            </button>
+            <span
+              id="tx-page-info"
+              style="color: var(--text-muted); font-size: 0.875rem"
+              >Page 1</span
+            >
+            <button
+              class="btn-sm"
+              onclick="changeTxPage(1)"
+              id="btn-next-page"
+              style="width: 80px"
+              disabled
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
